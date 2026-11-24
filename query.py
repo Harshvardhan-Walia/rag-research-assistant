@@ -3,7 +3,7 @@ from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langchain_community.vectorstores import Chroma
 
 DB_DIR = "chroma_db"
-LLM_MODEL = "qwen2.5:7b"   # build model; swap to "qwen2.5:7b" later for quality
+LLM_MODEL = "qwen2.5:7b"   
 
 def main():
     # 1. Load the existing vector database
