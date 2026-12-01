@@ -24,3 +24,11 @@ Retrieved pages: 4, 5, 5, 3, 6, 4
 Result: both page-5 chunks contain 0.741 (Table 2 + the sentence), ranked #2 and #3.
 Conclusion: Just by using the smaller k value of 6 but changing the wording of the question to match that of the paper the retrival of the page 5 was a success getting it twice in the top 3 chunks. This shows that the retrieval can work better with better questions but on this particular experiment I had to use the same wording as of the paper which defeats the making of the project to some degree cause not all the questions asked can be spot on. 
 Next: the system should rewrite the user's question itself (query translation, e.g. Multi-Query or HyDE), so users don't need the paper's exact words.
+
+
+## Exp 3: Q1 (AI Act/MDR overlap), original vs paper wording, k=6
+Original wording → pages 3, 6 (reference list, junk), 3, 5, 5, 2 (Black Box): got overlap + terminology, no class mismatch (retrieval miss).
+Paper wording ("...does not change the MDR device class, Class I") → class-mismatch chunks at #1 (0.335) and #2 (0.366).
+Conclusion: So the fact remains the same that the retrieval works but only when the question is to the point and as per whats already written in the papers.
+Which is retrieval in a sense but not as I want it to be because its alright to check whether whats already answered is actually there but not when the answer is unknown and I want it to be such that the answer is unknown and it helps to identify it properly.
+Next: make the system rewrite the user's question itself (query translation: Multi-Query / HyDE), and remove reference-list + footer chunks at ingestion.
