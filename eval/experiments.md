@@ -32,3 +32,50 @@ Paper wording ("...does not change the MDR device class, Class I") → class-mis
 Conclusion: So the fact remains the same that the retrieval works but only when the question is to the point and as per whats already written in the papers.
 Which is retrieval in a sense but not as I want it to be because its alright to check whether whats already answered is actually there but not when the answer is unknown and I want it to be such that the answer is unknown and it helps to identify it properly.
 Next: make the system rewrite the user's question itself (query translation: Multi-Query / HyDE), and remove reference-list + footer chunks at ingestion.
+
+## Exp 4 – Multi-Query (naive rewrite)
+
+Question: Will the Naive-rag perform better with multi-query where we ask the LLM to make similar questions from the given one and retrieve using those too?
+Method:  LLM created 3 questions that were similar to the one asked using the value of k=4.
+Rewrites used: 
+How did the melanoma detection model's performance vary for darker skin tones?
+
+In what manner did the melanoma detection model exhibit its accuracy when applied to darker skin tones?
+
+What was the melanoma detection model's efficacy in identifying melanoma in individuals with darker skin tones?
+
+Result: All results came from the skin-tone paper
+(Mitigating_Skin_Tone_Bias_in_AI_Driven_Melanoma_Detection...).
+Query 1 returned pages 3, 3, 6, 2 (scores 0.397–0.436).
+Queries 2–4 added 0 new chunks; every chunk they found was already in `seen`.
+
+Page 5 found?: No. The page 5 results chunk (score 0.741 in Exp 3) was not retrieved.
+
+Why it failed: The 3 rewrites changed style, not vocabulary. Retrieval uses embedding similarity, so the query needs words close to the paper's own wording. None of the rewrites used "sensitivity", "Fitzpatrick" or "FST", so they matched the same chunks as the original.
+Next: Try HyDE: ask the LLM to write a short hypothetical answer paragraph (like a results section), then search with that paragraph. It should naturally use the paper's vocabulary.
+
+## Exp 5 – HyDE (hypothetical answer paragraph)
+
+Question: Testing whether I can get better retrieval if, instead of multiple queries, HyDE is used to make a paragraph mimicking a real research paper, and that paragraph is used to search the database.
+
+Method: The prompt asked the LLM to write a short paragraph (4 to 5 lines) answering the question like a research paper's results section. I searched with that paragraph instead of the question, k=6 and then k=12.
+
+HyDE text: run 1 (k=6) used "sensitivity", "precision". Run 2 (k=12) used "AUC-ROC".
+Caveat: run 1 may have been regenerated before the k=6 search, because the invoke cell was re-run.
+
+run 1 - The melanoma detection model demonstrated varying performance levels across different skin tones. On darker skin tones, the model's accuracy slightly decreased compared to lighter skin tones, with a sensitivity reduction of approximately 8%. This outcome underscores the need for further refinement and diversification of training datasets to enhance the model's ability to accurately detect melanomas in various skin types. Additionally, the model's precision remained relatively stable, suggesting that while the false positive rate did not increase significantly, there was a notable decline in the model's ability to correctly identify melanomas. These findings highlight the critical importance of inclusive data collection and advanced algorithmic adjustments to ensure equitable performance across all skin tones.
+
+run 2 - The melanoma detection model exhibited varying performance across different skin tones, with a notable decrease in accuracy when tested on darker skin tones compared to lighter skin tones. Specifically, the area under the receiver operating characteristic curve (AUC-ROC) dropped by approximately 15% when evaluated on a diverse dataset containing a significant proportion of darker skin tones. These results suggest that the current model may benefit from additional training data from a more representative sample of skin tones to improve its generalizability and accuracy across various skin types. Further research is warranted to address potential biases and enhance the model's performance on underrepresented populations.
+
+Result: k=6 → pages 2, 6, 3, 2, 3, 1
+        k=12 → pages 1, 2, 3, 6 only
+
+Page 5 found?: No. Page 5 wasn't found even when k was increased from 6 to 12. Page 5 needs specific wording that HyDE didn't produce, so it stayed unretrieved.
+
+New chunks vs baseline?: Yes, HyDE did find different things: two page-2 chunks (the baseline had one), and page 4 dropped out.
+
+Why it failed: Domain knowledge. Words like "Fitzpatrick" and "FST" are niche terms that are rarely used outside the healthcare field, so a general LLM doesn't produce them. A specialised HyDE could be the next step.
+
+Also noted: The LLM invents numbers (e.g. "~8%", "~15%"). That's okay for HyDE, because the paragraph is only used as a search query and is never shown in the answer. Each run also gives a different paragraph, so the exact one used needs to be logged.
+
+Next: Domain-aware HyDE prompt (ask the LLM to use the terminology a dermatology paper would use).
