@@ -231,3 +231,4 @@ In-scope (Q1–6): 1 found, 4 partly, 1 missed. Out-of-scope: 1/1 correctly refu
 
 Method: 7 questions; reference = my charting notes from my MSc research; verdicts
 made jointly with an AI assistant, every claim checked against the paper page.
+
