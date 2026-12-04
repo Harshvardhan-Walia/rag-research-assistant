@@ -179,3 +179,4 @@ Fix for v1.1:   Messy format is a bigger enemy than I previously thought, so fix
 Limit:          The summary was hand-written by me knowing the question. Domain HyDE did not find page 5 in Exp 6,
                 so the real fix is an LLM writing table summaries at ingestion, without ever seeing the question.
 Next:           The format fix, because it will improve the quality of every newer version.
+Pivot (4 Dec): v1.1 closed as an experiment phase (Exp 0–7). Query translation dropped after Exp 4–6; the ingestion fix from Exp 7 moves to v6. Next release: v2, the tool-calling agent
