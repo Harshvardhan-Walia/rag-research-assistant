@@ -180,3 +180,51 @@ Limit:          The summary was hand-written by me knowing the question. Domain 
                 so the real fix is an LLM writing table summaries at ingestion, without ever seeing the question.
 Next:           The format fix, because it will improve the quality of every newer version.
 Pivot (4 Dec): v1.1 closed as an experiment phase (Exp 0–7). Query translation dropped after Exp 4–6; the ingestion fix from Exp 7 moves to v6. Next release: v2, the tool-calling agent
+
+## Exp 8a – Agent on a broad question
+Question: "What are the risks and its mitigation that are mentioned in the healthcare research papers"
+
+Queries Gemini wrote (11 searches):
+
+risks and mitigation strategies in AI medical devices healthcare (k=10)
+skin tone bias melanoma detection risks mitigation (k=10)
+legal liability AI medicine risks mitigation EU AI Act MDR (k=10)
+challenges development life cycle continuous learning transparency conflicting terminology AIA MDR (k=10)
+informed consent human oversight black box liability risk-sharing no-fault compensation (k=10)
+preprocessing targeted augmentation resampling fairness aware loss adversarial debiasing melanoma (k=10)
+continuous learning AI models transparency risk management system AIA MDR (k=10)
+explainable AI de-skilling patient autonomy informed consent Data Act cybersecurity (k=10)
+C. Transparency explainability black box AIA MDR SaMD (k=6)
+preprocessing skin tone clustering artifacts generative augmentation limitations melanoma (k=6)
+LoA 0-1 LoA 2-3 LoA 4 LoA 5 liability distribution developer institution clinician (k=6)
+What I noticed: I noticed that the quality of the work has been exponentially better(not evaluated needs more proof) than that of v1. Could gemini be the reason of it? or is it the way agent call works?
+
+Two things changed (model + agent loop), so I can't tell yet which caused it. Test separately in v3.
+
+## Exp 8b – Agent on Q5, first attempt (6 Dec)
+Question:   "How did the melanoma detection model perform on darker skin tones?"
+Result:     1 search: 'melanoma detection model performance darker skin tones' (k=5) → pages 3, 2, 3, 4, 6. No page 5.
+            The run then hung: the free-tier limit of 20 requests/day had been reached (the SDK retries for up to 1 hour).
+Original conclusion: "the model didn't search again".
+Correction(13 Dec): The conclusion was wrong. The run was cut off by the rate limit right after the first search, before the model could see the results and decide what to do next. So it never got the chance to search again. 
+Exp 8c shows that when it isn't blocked, the model does search again, and it picks up the paper's wording from its first results to improve the next search.
+## Exp 8c – Agent on Q5 with a round cap (13 Dec, on the MacBook)
+Question:   Same as 8b.
+Setup:      Same agent + round cap (MAX_ROUNDS = 5, stop message if hit). Ran on the MacBook.
+Prediction: None (unplanned run).
+Searches Gemini wrote:
+  1. melanoma detection model performance darker skin tones (k=5)                                → pages 3, 2, 3, 4, 6
+  2. results sensitivity AUC dark skin baseline debiased confusion matrix (k=6)                    → pages 6, 6, 5, 4, 5, 5
+  3. Table 1 overall accuracy AUC p = 0.018 statistical significance dark skin (k=4)              → pages 6, 5, 5, 5
+  4. Fitzpatrick melanoma skin tone bias performance (k=4)                                         → pages 2, 1, 3, 3
+Page 5 found?: Yes, first in search 2.
+Answer included: dark-skin sensitivity 0.741 → 0.812, Table 2 (all groups), Table 3 fairness metrics, high false negatives.
+Why it worked:After the first search, the model read the results and picked up the paper's own wording (sensitivity, AUC, confusion matrix, baseline), then used it in its next searches. Proof:
+search 3 contains "p = 0.018", a number it could only have read in the results of search 2. This
+fixes a major gap from v1: the hyper-niche words (Fitzpatrick, FST) that a normal user wouldn't
+know. Exp 4–6 rewrote the query once, before seeing any results, so they could never learn the
+paper's words. (The stronger model may also help; still confounded.)
+
+To verify on p.6: p = 0.018; ANOVA F = 5.74, p = 0.004; Table 4 (CNN 0.74/0.91, FairDisCo 0.78/0.92, proposed 0.81/0.93); "StyleGAN".
+Limits:     One run only (LLM output varies; repeat 2–3 times). Still confounded (model + loop).
+Next:       Verify p.6 → repeat runs → grounding instruction → sources list.
