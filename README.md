@@ -31,14 +31,25 @@ Then open http://127.0.0.1:8000/docs to ask questions.
 - **No fact-checking:** the model is *told* to use only the papers, but nothing checks that it did. Some risk–mitigation pairs are linked by the model itself.
 - **Weak citations:** it lists which papers were retrieved, not which paper each risk came from.
 
-## Future work: v2 (faithful RAG)
-**What v2 will do:**
-- For every risk and mitigation, check that it **actually exists** in the papers
-- Show the **exact quote** and **where it is** (paper + page)
-- Only report risks that pass that check
+## Roadmap
 
-**What changes in the RAG:**
-- Each chunk is tagged with its paper and page before it reaches the LLM
-- The question is split into sub-questions (e.g. by lifecycle stage) to cover more of the papers
-- The LLM returns a quote with each risk, and code verifies the quote against the original text
-- Unverified results are dropped instead of shown
+**Done**
+- **v1:** naive RAG baseline (this code)
+- **Evaluation:** 7 questions checked against my MSc research notes (`eval/v1_check.md`)
+- **8 retrieval experiments** (`eval/experiments.md`): a key result was never retrieved because
+  table chunks dilute embeddings; a plain-English summary of the table moved it into the top 6
+- **v2 prototype** (`v2_dev.ipynb`): a tool-calling agent (Gemini API) that calls `search_papers`
+  itself and writes its own queries. It found the previously missed result in 4/4 runs by reusing
+  the paper's wording from its first search. Includes a round-cap guardrail.
+
+**In progress (v2)**
+- **Citation checking:** the LLM gives an exact quote + page for each claim, and code checks that
+  the quote really is on that page
+- **Grounding:** answer only from the papers, and say so when they don't contain the answer
+- Move the agent from the notebook into `agent.py`
+
+**Next**
+- **v3:** automated evaluation (questions + expected pages in JSON, a script comparing versions)
+- **v4:** Streamlit demo
+- **v5:** Docker, cloud deployment and CI
+- **v6:** ingestion fix (remove footers/junk chunks, summarise tables for search)
